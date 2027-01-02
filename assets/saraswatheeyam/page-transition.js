@@ -64,30 +64,24 @@
     }
     document.documentElement.classList.add("page-transition-moving");
     try {
-      // A book-like 3D turn: hinge one edge of the current page, then unfold the next.
+      // Slide and fade out in the navigation direction.
       const ordered=Array.from(routeSections.keys());
       const forward=ordered.indexOf(route)>=ordered.indexOf(active);
-      const outEdge=forward?"left":"right", inEdge=forward?"right":"left";
-      const angle=forward?82:-82;
-      const visibleOrigin=Math.max(0,-main.getBoundingClientRect().top);
-      const outOrigin=outEdge+" "+visibleOrigin+"px";
+      const distance=forward?36:-36;
       animation=main.animate([
-        {opacity:1,transform:"perspective(2000px) rotateY(0deg)",transformOrigin:outOrigin},
-        {opacity:.88,transform:"perspective(2000px) rotateY("+(angle*.48)+"deg)",transformOrigin:outOrigin,offset:.55},
-        {opacity:0,transform:"perspective(2000px) rotateY("+angle+"deg)",transformOrigin:outOrigin}
-      ],{duration:290,easing:"cubic-bezier(.4,0,.8,1)",fill:"forwards"});
+        {opacity:1,transform:"translateX(0)"},
+        {opacity:0,transform:"translateX("+(-distance)+"px)"}
+      ],{duration:180,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
       try{await animation.finished}catch{}
       if(token!==generation)return;
       if (reduced?.matches) {resetAnimation();renderRoute(route);goTop();if(focus)focusHeading(route);return;}
       renderRoute(route);goTop();
       const focusWasHidden=sections.some(el=>el.classList.contains("page-transition-hidden")&&el.contains(oldFocus));
       animation.cancel();
-      const inOrigin=inEdge+" 0px";
       animation=main.animate([
-        {opacity:0,transform:"perspective(2000px) rotateY("+(-angle)+"deg)",transformOrigin:inOrigin},
-        {opacity:.92,transform:"perspective(2000px) rotateY("+(-angle*.36)+"deg)",transformOrigin:inOrigin,offset:.48},
-        {opacity:1,transform:"perspective(2000px) rotateY(0deg)",transformOrigin:inOrigin}
-      ],{duration:510,easing:"cubic-bezier(.16,.72,.22,1)",fill:"both"});
+        {opacity:0,transform:"translateX("+distance+"px)"},
+        {opacity:1,transform:"translateX(0)"}
+      ],{duration:360,easing:"cubic-bezier(.16,.72,.22,1)",fill:"both"});
       if (focus||focusWasHidden) focusHeading(route);
       try{await animation.finished}catch{}
     } catch {
